@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARES-4: NO RELIEF</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
-  <!-- Динамический задний фон локации -->
+  <!-- Dynamic location background -->
   <div id="scene-bg" class="scene-bg" data-bg="command"></div>
 
   <div id="app">
@@ -41,7 +41,7 @@
       <ul class="rules-list">
         <li>Swipe cards left or right (or use Arrow keys) to make decisions.</li>
         <li>Keep Oxygen, Food, Energy, and Morale between 0% and 100%.</li>
-        <li>Survive 100 Martian weeks until the relief ship arrives.</li>
+        <li>Survive 20, 50 or 100 Martian weeks (by difficulty) until the relief ship arrives.</li>
       </ul>
       <!-- Option: skip consequence screens -->
       <label class="skip-option">
@@ -51,7 +51,67 @@
       <p id="start-best" class="best-score"></p>
       <p id="start-fact" class="fact-line"></p>
       <button id="start-btn" class="btn-primary" type="button">Assume Command</button>
+      <button id="mode-change-btn" class="btn-ghost hidden" type="button"></button>
       <button id="endings-btn" class="btn-ghost" type="button">Endings 0 / 9</button>
+    </section>
+
+    <!-- Difficulty Screen -->
+    <section id="mode-screen" class="screen">
+      <header class="mode-head">
+        <p class="eyebrow">Mission Briefing</p>
+        <h2 class="mode-title">Choose Your Difficulty</h2>
+      </header>
+
+      <div class="mode-grid">
+        <button class="mode-choice mode-col" data-mode="easy" type="button">
+          <span class="mode-badge">Saved</span>
+          <span class="mode-name">Easy</span>
+          <span class="mode-weeks">20</span>
+          <span class="mode-unit">weeks</span>
+          <span class="mode-for">Perfect for new captains</span>
+          <span class="mode-desc">A short shift to learn the ropes. The relief ship is close.</span>
+          <span class="mode-stat">Setbacks: up to +6% stronger</span>
+          <span class="mode-best"></span>
+          <span class="mode-go">Start</span>
+        </button>
+        <button class="mode-choice mode-col" data-mode="medium" type="button">
+          <span class="mode-badge">Saved</span>
+          <span class="mode-name">Medium</span>
+          <span class="mode-weeks">50</span>
+          <span class="mode-unit">weeks</span>
+          <span class="mode-for">For seasoned captains</span>
+          <span class="mode-desc">A real test of leadership. Resources and nerves wear thin.</span>
+          <span class="mode-stat">Setbacks: up to +15% stronger</span>
+          <span class="mode-best"></span>
+          <span class="mode-go">Start</span>
+        </button>
+        <button class="mode-choice mode-col" data-mode="hard" type="button">
+          <span class="mode-badge">Saved</span>
+          <span class="mode-name">Hard</span>
+          <span class="mode-weeks">100</span>
+          <span class="mode-unit">weeks</span>
+          <span class="mode-for">For true survivors</span>
+          <span class="mode-desc">The full ordeal. Hold on until the next transfer window.</span>
+          <span class="mode-stat">Setbacks: up to +30% stronger</span>
+          <span class="mode-best"></span>
+          <span class="mode-go">Start</span>
+        </button>
+      </div>
+
+      <button class="mode-choice mode-free" data-mode="free" type="button">
+        <span class="mode-badge">Saved</span>
+        <span class="mode-name">Free Play</span>
+        <span class="mode-desc">Endless survival. No goal, no week limit. Hold out as long as you can.</span>
+        <span class="mode-best"></span>
+      </button>
+
+      <div class="mode-foot">
+        <button id="mode-back" class="btn-ghost" type="button">&larr; Back</button>
+        <button id="remember-btn" class="btn-ghost remember-btn" type="button" aria-pressed="false">
+          <span class="remember-box" aria-hidden="true"></span>Remember my choice
+        </button>
+      </div>
+      <p class="remember-note">A remembered difficulty skips this screen. You can change it any time with the Difficulty button on the start screen or the end screen.</p>
     </section>
 
     <!-- Game Screen -->
@@ -136,13 +196,14 @@
       <p id="end-new" class="new-ending hidden">New ending unlocked!</p>
       <button id="continue-btn" class="btn-primary hidden" type="button">Continue</button>
       <button id="restart-btn" class="btn-primary" type="button">Try Again</button>
+      <button id="change-mode-btn" class="btn-ghost" type="button">Change Difficulty</button>
       <p id="end-fact" class="fact-line"></p>
     </section>
   </div>
 
-  <script src="cards_a.js?v=3"></script>
-  <script src="cards_b.js?v=3"></script>
-  <script src="engine.js?v=3"></script>
-  <script src="ui.js?v=3"></script>
+  <script src="cards_a.js?v=4"></script>
+  <script src="cards_b.js?v=4"></script>
+  <script src="engine.js?v=4"></script>
+  <script src="ui.js?v=4"></script>
 </body>
 </html>

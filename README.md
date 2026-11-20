@@ -16,7 +16,8 @@ Elected as the new **Captain**, you must manage dwindling rations, failing life-
 * **Swipe Left or Right** (or use the `←` / `→` arrow keys) on incoming problem cards to make a decision.
 * **Watch the Meters:** Dragging a card highlights which of the four vital resources will be affected (**Oxygen**, **Food**, **Energy**, **Morale**), though the exact impact remains hidden.
 * **Keep the Balance:** If *any* meter hits **0** or **100** (e.g., an oxygen-rich atmosphere causing a fire, or reckless overconfidence leading to safety violations), the game ends.
-* **Goal:** Reach **Week 100** to secure the next supply shipment from Earth.
+* **Difficulty:** Pick a mission length before you start: **Easy (20 weeks)**, **Medium (50 weeks)** or **Hard (100 weeks)**. Penalties grow over time, so longer missions are tougher. **Free Play** is endless: no goal, no limit, survive as long as you can. Tick **Remember my choice** to skip the selection next time; you can change it from the start or end screen.
+* **Goal:** Reach the last week of your chosen difficulty to secure the next supply shipment from Earth.
 
 ## NASA Challenge & Scientific Accuracy
 * **Challenge:** [Junior Astronaut Mission Trainer (NASA Space Apps 2026)](https://www.spaceappschallenge.org/2026/challenges/junior-astronaut-mission-trainer/)

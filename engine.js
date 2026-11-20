@@ -1,7 +1,8 @@
 // engine.js: game logic only. No DOM, no alerts, no logging.
 var Game = (function () {
   var METERS = ["oxygen", "food", "energy", "morale"];
-  var MAX_WEEKS = 100;
+  var DEFAULT_GOAL = 100; // weeks to survive when start() gets no argument
+  var SCALE_WEEKS = 100;  // difficulty ramp always runs over weeks 1..100
   var MC_MIN_GAP = 10;   // Mission Control card every 10..15 weeks
   var MC_EXTRA = 5;
   var MAX_SCALE = 0.3;   // negative effects grow up to +30% by week 100
@@ -11,6 +12,7 @@ var Game = (function () {
   var regular = { cards: [], pos: 0 };  // normal cards
   var mcDeck = { cards: [], pos: 0 };   // rare Mission Control cards
   var nextMcWeek = 0;     // week from which a Mission Control card may appear
+  var goal = DEFAULT_GOAL; // weeks to survive; 0 = endless (Free Play)
   var current = null;     // card currently shown
   var last = null;        // last card returned
   var over = false;       // true after a losing ending
@@ -56,11 +58,12 @@ var Game = (function () {
     return d.cards[0];
   }
 
-  // Rising difficulty: negative effects grow from x1.0 (week 1) to x1.3 (week 100+)
+  // Rising difficulty: negative effects grow from x1.0 (week 1) to x1.3 (week 100+).
+  // The ramp depends on the absolute week, so short missions stay gentler.
   function scaled(v) {
     if (v >= 0) return v;
-    var w = Math.min(state.week - 1, MAX_WEEKS - 1);
-    return Math.round(v * (1 + MAX_SCALE * w / (MAX_WEEKS - 1)));
+    var w = Math.min(state.week - 1, SCALE_WEEKS - 1);
+    return Math.round(v * (1 + MAX_SCALE * w / (SCALE_WEEKS - 1)));
   }
 
   function clamp(v) { return Math.max(0, Math.min(100, v)); }
@@ -76,8 +79,11 @@ var Game = (function () {
   }
 
   return {
-    // Reset the game and build the decks
-    start: function () {
+    // Reset the game and build the decks.
+    // weeks = weeks to survive (20 / 50 / 100); 0 = endless Free Play.
+    start: function (weeks) {
+      var n = Math.floor(Number(weeks));
+      goal = (weeks === undefined || weeks === null || isNaN(n) || n < 0) ? DEFAULT_GOAL : n;
       state = { oxygen: 50, food: 40, energy: 50, morale: 50, week: 1 };
       current = null; last = null; over = false; won = false; finalKey = null;
       var all = CARDS_A.concat(CARDS_B);
@@ -88,7 +94,10 @@ var Game = (function () {
       nextMcWeek = MC_MIN_GAP + Math.floor(Math.random() * (MC_EXTRA + 1));
     },
 
-    // Copy of the state (week can be above 100 after victory)
+    // Weeks to survive in the current game (0 = endless)
+    getGoal: function () { return goal; },
+
+    // Copy of the state (week can be above the goal after victory)
     getState: function () {
       return {
         oxygen: state.oxygen, food: state.food,
@@ -124,7 +133,7 @@ var Game = (function () {
       if (!key) {
         state.week += 1;
         // "victory" is returned only once; the game can go on afterwards
-        if (state.week > MAX_WEEKS && !won) { won = true; key = "victory"; }
+        if (goal > 0 && state.week > goal && !won) { won = true; key = "victory"; }
       }
 
       current = null;

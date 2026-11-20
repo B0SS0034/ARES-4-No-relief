@@ -87,18 +87,42 @@ if (sceneBg) {
     };
     probe.src = src;
   }
-  // Best result = completed weeks, stored in localStorage
-  var BEST_KEY = "marsColonyBestWeeks";
-  function loadBest() {
-    try { return parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { return 0; }
+  // ===== Difficulty modes =====
+  // weeks = weeks to survive; 0 = endless (Free Play)
+  var MODES = {
+    easy:   { name: "Easy",      weeks: 20 },
+    medium: { name: "Medium",    weeks: 50 },
+    hard:   { name: "Hard",      weeks: 100 },
+    free:   { name: "Free Play", weeks: 0 }
+  };
+  var MODE_SAVE = "marsColonyMode";   // set only when "Remember my choice" is on
+  var currentMode = "hard";
+
+  function isValidMode(m) { return Object.prototype.hasOwnProperty.call(MODES, m); }
+  function loadSavedMode() {
+    try {
+      var m = localStorage.getItem(MODE_SAVE);
+      return isValidMode(m) ? m : null;
+    } catch (e) { return null; }
   }
-  // Call after every Game.choose(); returns the current best
+  function saveMode(m) { try { localStorage.setItem(MODE_SAVE, m); } catch (e) {} }
+  function clearSavedMode() { try { localStorage.removeItem(MODE_SAVE); } catch (e) {} }
+
+  // Best result = completed weeks, stored in localStorage separately for each mode
+  // (Hard keeps the old key, so existing records are not lost)
+  function bestKey(mode) {
+    return mode === "hard" ? "marsColonyBestWeeks" : "marsColonyBestWeeks_" + mode;
+  }
+  function loadBest(mode) {
+    try { return parseInt(localStorage.getItem(bestKey(mode || currentMode)), 10) || 0; } catch (e) { return 0; }
+  }
+  // Call after every Game.choose(); returns the current best of the current mode
   function saveBestIfHigher() {
     var weeks = Game.getState().week - 1;   // completed weeks
     var best = loadBest();
     if (weeks > best) {
-     best = weeks;
-      try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+      best = weeks;
+      try { localStorage.setItem(bestKey(currentMode), String(best)); } catch (e) {}
     }
     return best;
   }
@@ -280,10 +304,12 @@ if (sceneBg) {
     return METER_KEYS.some(function (k) { return s[k] <= 15 || s[k] >= 85; });
   }
 
-  // Show the saved best result on the start screen (hidden if no game played yet)
+  // Show the best result of the remembered mode on the start screen
+  // (hidden if no mode is remembered or nothing was played yet)
   function renderStartBest() {
-    const best = loadBest();
-    startBest.textContent = best > 0 ? `Best result: ${best} weeks` : "";
+    const saved = loadSavedMode();
+    const best = saved ? loadBest(saved) : 0;
+    startBest.textContent = best > 0 ? `Best result (${MODES[saved].name}): ${best} weeks` : "";
   }
 
       
@@ -291,7 +317,9 @@ if (sceneBg) {
 
   
   
+  const appEl = document.getElementById("app");
   const startScreen = document.getElementById("start-screen");
+  const modeScreen = document.getElementById("mode-screen");
   const startBest = document.getElementById("start-best");
   const gameScreen = document.getElementById("game-screen");
   const endScreen = document.getElementById("end-screen");
@@ -328,6 +356,11 @@ if (sceneBg) {
   const sfxVol = document.getElementById("sfx-vol");
   const muteAll = document.getElementById("mute-all");
   const endBest = document.getElementById("end-best");
+  const modeChangeBtn = document.getElementById("mode-change-btn");
+  const changeModeBtn = document.getElementById("change-mode-btn");
+  const modeBackBtn = document.getElementById("mode-back");
+  const rememberBtn = document.getElementById("remember-btn");
+  const modeChoices = Array.prototype.slice.call(document.querySelectorAll(".mode-choice"));
 
   const meterEls = {};
   METER_KEYS.forEach((key) => {
@@ -348,8 +381,9 @@ if (sceneBg) {
   let pendingOutcome = null;
 
   function showScreen(screen) {
-    [startScreen, gameScreen, endScreen].forEach((s) => s.classList.remove("active"));
+    [startScreen, modeScreen, gameScreen, endScreen].forEach((s) => s.classList.remove("active"));
     screen.classList.add("active");
+    appEl.classList.toggle("wide", screen === modeScreen); // difficulty screen uses the full width
   }
 
   // Определение локации фона для карты (поддерживает и cards_a.js, и cards_b.js)
@@ -455,8 +489,9 @@ if (sceneBg) {
       fill.style.width = `${value}%`;
       root.classList.toggle("critical", value <= 15 || value >= 85);
     });
-    const displayWeek = Math.min(state.week, 100);
-    weekCounter.textContent = `Week ${displayWeek} of 100`;
+    const goal = Game.getGoal();
+    const displayWeek = goal > 0 ? Math.min(state.week, goal) : state.week;
+    weekCounter.textContent = goal > 0 ? `Week ${displayWeek} of ${goal}` : `Week ${displayWeek} \u00B7 Free Play`;
     Extras.setSky(displayWeek);
   }
 
@@ -528,9 +563,9 @@ if (sceneBg) {
     const survived = Math.max(Game.getState().week - 1, 0);
 
     endTitle.textContent = ending.title;
-    endText.textContent = ending.text;
+    endText.textContent = adaptWeeks(ending.text);
     endWeeks.textContent = `Weeks survived: ${survived}`;
-    endBest.textContent = `Best: ${loadBest()} weeks`;
+    endBest.textContent = `Best (${MODES[currentMode].name}): ${loadBest()} weeks`;
     // Continue is offered only after victory
     continueBtn.classList.toggle("hidden", endingKey !== "victory");
     showScreen(endScreen);
@@ -699,13 +734,14 @@ if (sceneBg) {
     }
   }
 
-  function startNewGame() {
+  function startNewGame(mode) {
+    if (isValidMode(mode)) currentMode = mode;
     if (resultTimer) {
       clearTimeout(resultTimer);
       resultTimer = null;
     }
     pendingOutcome = null;
-    Game.start();
+    Game.start(MODES[currentMode].weeks);
     Sound.setTension(false);
     renderState();
     showScreen(gameScreen);
@@ -789,7 +825,7 @@ if (sceneBg) {
 
     // Short hint shown for an ending, built from its key
     function hintFor(key) {
-      if (key === "victory") return "Survive 100 weeks";
+      if (key === "victory") return "Complete a mission (20, 50 or 100 weeks)";
       var parts = key.split("_");
       var name = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
       return name + (parts[1] === "low" ? " too low" : " too high");
@@ -875,18 +911,94 @@ if (sceneBg) {
     };
   })();
 
+  // ===== Difficulty screen =====
+  let modeBackScreen = null;   // where the Back button leads
+  let rememberOn = false;      // state of the "Remember my choice" button
+
+  // "Medium (50 weeks)" / "Free Play"
+  function modeLabel(m) {
+    return MODES[m].weeks > 0 ? `${MODES[m].name} (${MODES[m].weeks} weeks)` : MODES[m].name;
+  }
+
+  // Victory text mentions "100 weeks": adapt it to the chosen length
+  function adaptWeeks(text) {
+    const goal = Game.getGoal();
+    return goal > 0 ? String(text).replace(/\b100 weeks\b/g, goal + " weeks") : String(text);
+  }
+
+  // Start screen: show the remembered difficulty and a way to change it
+  function renderStartMode() {
+    const saved = loadSavedMode();
+    if (saved) {
+      modeChangeBtn.textContent = `Difficulty: ${modeLabel(saved)} \u00B7 Change`;
+      modeChangeBtn.classList.remove("hidden");
+    } else {
+      modeChangeBtn.classList.add("hidden");
+    }
+    renderStartBest();
+  }
+
+  function setRemember(on) {
+    rememberOn = !!on;
+    rememberBtn.classList.toggle("on", rememberOn);
+    rememberBtn.setAttribute("aria-pressed", rememberOn ? "true" : "false");
+  }
+
+  // Refresh records and the "Saved" marks every time the screen opens
+  function renderModeScreen() {
+    const saved = loadSavedMode();
+    modeChoices.forEach((el) => {
+      const m = el.dataset.mode;
+      const best = loadBest(m);
+      const bestEl = el.querySelector(".mode-best");
+      if (bestEl) bestEl.textContent = best > 0 ? `Best: ${best} weeks` : "No record yet";
+      el.classList.toggle("is-saved", saved === m);
+    });
+    setRemember(saved !== null);
+  }
+
+  function openModeScreen(from) {
+    modeBackScreen = from || startScreen;
+    renderModeScreen();
+    showScreen(modeScreen);
+  }
+
+  // Pick a mode: remember it if the button is on, otherwise forget any saved one
+  function chooseMode(mode) {
+    if (!isValidMode(mode)) return;
+    if (rememberOn) saveMode(mode); else clearSavedMode();
+    startNewGame(mode);
+  }
+
+  function initModeScreen() {
+    currentMode = loadSavedMode() || "hard";
+    modeChoices.forEach((el) => {
+      el.addEventListener("click", function () { chooseMode(el.dataset.mode); });
+    });
+    rememberBtn.addEventListener("click", function () { setRemember(!rememberOn); });
+    modeBackBtn.addEventListener("click", function () {
+      renderStartMode();
+      showScreen(modeBackScreen || startScreen);
+    });
+    modeChangeBtn.addEventListener("click", function () { openModeScreen(startScreen); });
+    changeModeBtn.addEventListener("click", function () { openModeScreen(endScreen); });
+    renderStartMode();
+  }
+
   // Initialize start screen and event listeners
   function init() {
     introTitle.textContent = INTRO.title;
-    introText.textContent = INTRO.text;
+    introText.textContent = String(INTRO.text).replace(/\b100 Martian weeks\b/, "the long Martian weeks");
       
     initSettings();
 
     startBtn.addEventListener("click", function () {
       Sound.startMusic(); // first click: the browser allows audio now
-      startNewGame();
+      const saved = loadSavedMode();
+      if (saved) startNewGame(saved);   // remembered difficulty: skip the choice screen
+      else openModeScreen(startScreen);
     });
-    restartBtn.addEventListener("click", startNewGame);
+    restartBtn.addEventListener("click", function () { startNewGame(currentMode); });
     continueBtn.addEventListener("click", continueGame);
     resultBox.addEventListener("click", finishResultStep);
 
@@ -897,7 +1009,7 @@ if (sceneBg) {
     window.addEventListener("keydown", onKeyDown);
 
     Extras.init();
-    renderStartBest();
+    initModeScreen();
     showScreen(startScreen);
     preloadBackgrounds();
     preloadCardFaces();
