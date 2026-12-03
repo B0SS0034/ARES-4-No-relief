@@ -139,8 +139,12 @@ if (sceneBg) {
 
   function setFace(on, src) {
     if (on) cardFace.src = src;
+    // no face image: the HTML replica of the same card is shown instead
     cardEl.classList.toggle("has-face", on);
+    cardEl.classList.toggle("replica", !on);
     cardEl.parentElement.classList.toggle("has-face", on);
+    cardEl.parentElement.classList.toggle("replica", !on);
+    if (!on) fitCardText();
   }
 
   function updateCardFace(card) {
@@ -601,6 +605,20 @@ if (sceneBg) {
     cardText.textContent = c.text;
     choiceLeftEl.textContent = c.left.label;
     choiceRightEl.textContent = c.right.label;
+    fitCardText();
+  }
+
+  // Shrink replica text until it fits its box (longer translations)
+  function fitCardText() {
+    if (!cardEl.classList.contains("replica")) return;
+    [cardText, cardWho, cardRole].forEach((el) => {
+      el.style.fontSize = "";
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (size > 8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+        size -= 0.5;
+        el.style.fontSize = size + "px";
+      }
+    });
   }
 
  function loadNextCard() {
@@ -1119,6 +1137,7 @@ if (sceneBg) {
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", fitCardText);
 
     Extras.init();
     initModeScreen();
