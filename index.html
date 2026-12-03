@@ -4,53 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARES-4: NO RELIEF</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <!-- Dynamic location background -->
   <div id="scene-bg" class="scene-bg" data-bg="command"></div>
 
   <div id="app">
-    <button id="settings-btn" class="settings-btn" type="button" aria-label="Settings">&#9881;&#xFE0E;</button>
+    <button id="settings-btn" class="settings-btn" type="button" aria-label="Settings" data-i18n-aria="settings">&#9881;&#xFE0E;</button>
     <div id="settings-panel" class="settings-panel hidden" role="dialog" aria-label="Settings">
       <div class="settings-card">
-        <h2>Settings</h2>
-        <label class="set-row"><span>Music</span>
+        <h2 data-i18n="settings">Settings</h2>
+        <label class="set-row"><span data-i18n="language">Language</span>
+          <select id="lang-select"><option value="en">English</option><option value="uk">Українська</option></select>
+        </label>
+        <label class="set-row"><span data-i18n="music">Music</span>
           <input id="music-vol" type="range" min="0" max="100" value="50" />
         </label>
-        <label class="set-row"><span>Sound effects</span>
+        <label class="set-row"><span data-i18n="sfx">Sound effects</span>
           <input id="sfx-vol" type="range" min="0" max="100" value="70" />
         </label>
-        <label class="set-check"><input id="mute-all" type="checkbox" /> Mute all sound</label>
-        <button id="settings-close" class="btn-primary" type="button">Close</button>
+        <label class="set-check"><input id="mute-all" type="checkbox" /> <span data-i18n="mute">Mute all sound</span></label>
+        <button id="settings-close" class="btn-primary" type="button" data-i18n="close">Close</button>
       </div>
     </div>
     <div id="endings-panel" class="settings-panel hidden" role="dialog" aria-label="Endings">
       <div class="settings-card">
-        <h2>Endings</h2>
+        <h2 data-i18n="endings_title">Endings</h2>
         <ul id="endings-list" class="endings-list"></ul>
-        <button id="endings-close" class="btn-primary" type="button">Close</button>
+        <button id="endings-close" class="btn-primary" type="button" data-i18n="close">Close</button>
       </div>
     </div>
     <!-- Start Screen -->
     <section id="start-screen" class="screen active">
       <div class="mars-orb"></div>
-      <p class="eyebrow">Colony Command</p>
+      <p class="eyebrow" data-i18n="colony_command">Colony Command</p>
       <h1 id="intro-title">ARES-4: NO RELIEF</h1>
       <p id="intro-text" class="intro-text"></p>
       <ul class="rules-list">
-        <li>Swipe cards left or right (or use Arrow keys) to make decisions.</li>
-        <li>Keep Oxygen, Food, Energy, and Morale between 0% and 100%.</li>
-        <li>Survive 20, 50 or 100 Martian weeks (by difficulty) until the relief ship arrives.</li>
+        <li data-i18n="rule1">Swipe cards left or right (or use Arrow keys) to make decisions.</li>
+        <li data-i18n="rule2">Keep Oxygen, Food, Energy, and Morale between 0% and 100%.</li>
+        <li data-i18n="rule3">Survive 20, 50 or 100 Martian weeks (by difficulty) until the relief ship arrives.</li>
       </ul>
       <!-- Option: skip consequence screens -->
       <label class="skip-option">
         <input type="checkbox" id="skip-results" />
-        Skip consequence descriptions
+        <span data-i18n="skip_results">Skip consequence descriptions</span>
       </label>
       <p id="start-best" class="best-score"></p>
       <p id="start-fact" class="fact-line"></p>
-      <button id="start-btn" class="btn-primary" type="button">Assume Command</button>
+      <button id="start-btn" class="btn-primary" type="button" data-i18n="assume_command">Assume Command</button>
       <button id="mode-change-btn" class="btn-ghost hidden" type="button"></button>
       <button id="endings-btn" class="btn-ghost" type="button">Endings 0 / 9</button>
     </section>
@@ -58,60 +61,60 @@
     <!-- Difficulty Screen -->
     <section id="mode-screen" class="screen">
       <header class="mode-head">
-        <p class="eyebrow">Mission Briefing</p>
-        <h2 class="mode-title">Choose Your Difficulty</h2>
+        <p class="eyebrow" data-i18n="briefing">Mission Briefing</p>
+        <h2 class="mode-title" data-i18n="choose_difficulty">Choose Your Difficulty</h2>
       </header>
 
       <div class="mode-grid">
         <button class="mode-choice mode-col" data-mode="easy" type="button">
-          <span class="mode-badge">Saved</span>
-          <span class="mode-name">Easy</span>
+          <span class="mode-badge" data-i18n="saved">Saved</span>
+          <span class="mode-name" data-i18n="mode_easy">Easy</span>
           <span class="mode-weeks">20</span>
-          <span class="mode-unit">weeks</span>
-          <span class="mode-for">Perfect for new captains</span>
-          <span class="mode-desc">A short shift to learn the ropes. The relief ship is close.</span>
-          <span class="mode-stat">Setbacks: up to +6% stronger</span>
+          <span class="mode-unit" data-i18n="weeks_unit">weeks</span>
+          <span class="mode-for" data-i18n="easy_for">Perfect for new captains</span>
+          <span class="mode-desc" data-i18n="easy_desc">A short shift to learn the ropes. The relief ship is close.</span>
+          <span class="mode-stat" data-i18n="easy_stat">Setbacks: up to +6% stronger</span>
           <span class="mode-best"></span>
-          <span class="mode-go">Start</span>
+          <span class="mode-go" data-i18n="start">Start</span>
         </button>
         <button class="mode-choice mode-col" data-mode="medium" type="button">
-          <span class="mode-badge">Saved</span>
-          <span class="mode-name">Medium</span>
+          <span class="mode-badge" data-i18n="saved">Saved</span>
+          <span class="mode-name" data-i18n="mode_medium">Medium</span>
           <span class="mode-weeks">50</span>
-          <span class="mode-unit">weeks</span>
-          <span class="mode-for">For seasoned captains</span>
-          <span class="mode-desc">A real test of leadership. Resources and nerves wear thin.</span>
-          <span class="mode-stat">Setbacks: up to +15% stronger</span>
+          <span class="mode-unit" data-i18n="weeks_unit">weeks</span>
+          <span class="mode-for" data-i18n="medium_for">For seasoned captains</span>
+          <span class="mode-desc" data-i18n="medium_desc">A real test of leadership. Resources and nerves wear thin.</span>
+          <span class="mode-stat" data-i18n="medium_stat">Setbacks: up to +15% stronger</span>
           <span class="mode-best"></span>
-          <span class="mode-go">Start</span>
+          <span class="mode-go" data-i18n="start">Start</span>
         </button>
         <button class="mode-choice mode-col" data-mode="hard" type="button">
-          <span class="mode-badge">Saved</span>
-          <span class="mode-name">Hard</span>
+          <span class="mode-badge" data-i18n="saved">Saved</span>
+          <span class="mode-name" data-i18n="mode_hard">Hard</span>
           <span class="mode-weeks">100</span>
-          <span class="mode-unit">weeks</span>
-          <span class="mode-for">For true survivors</span>
-          <span class="mode-desc">The full ordeal. Hold on until the next transfer window.</span>
-          <span class="mode-stat">Setbacks: up to +30% stronger</span>
+          <span class="mode-unit" data-i18n="weeks_unit">weeks</span>
+          <span class="mode-for" data-i18n="hard_for">For true survivors</span>
+          <span class="mode-desc" data-i18n="hard_desc">The full ordeal. Hold on until the next transfer window.</span>
+          <span class="mode-stat" data-i18n="hard_stat">Setbacks: up to +30% stronger</span>
           <span class="mode-best"></span>
-          <span class="mode-go">Start</span>
+          <span class="mode-go" data-i18n="start">Start</span>
         </button>
       </div>
 
       <button class="mode-choice mode-free" data-mode="free" type="button">
-        <span class="mode-badge">Saved</span>
-        <span class="mode-name">Free Play</span>
-        <span class="mode-desc">Endless survival. No goal, no week limit. Hold out as long as you can.</span>
+        <span class="mode-badge" data-i18n="saved">Saved</span>
+        <span class="mode-name" data-i18n="mode_free">Free Play</span>
+        <span class="mode-desc" data-i18n="free_desc">Endless survival. No goal, no week limit. Hold out as long as you can.</span>
         <span class="mode-best"></span>
       </button>
 
       <div class="mode-foot">
-        <button id="mode-back" class="btn-ghost" type="button">&larr; Back</button>
+        <button id="mode-back" class="btn-ghost" type="button" data-i18n="back">&larr; Back</button>
         <button id="remember-btn" class="btn-ghost remember-btn" type="button" aria-pressed="false">
-          <span class="remember-box" aria-hidden="true"></span>Remember my choice
+          <span class="remember-box" aria-hidden="true"></span><span data-i18n="remember">Remember my choice</span>
         </button>
       </div>
-      <p class="remember-note">A remembered difficulty skips this screen. You can change it any time with the Difficulty button on the start screen or the end screen.</p>
+      <p class="remember-note" data-i18n="remember_note">A remembered difficulty skips this screen. You can change it any time with the Difficulty button on the start screen or the end screen.</p>
     </section>
 
     <!-- Game Screen -->
@@ -120,22 +123,22 @@
         <div class="meters">
           <div class="meter" data-meter="oxygen">
             <span class="meter-dot"></span>
-            <span class="meter-name">Oxygen</span>
+            <span class="meter-name" data-i18n="m_oxygen">Oxygen</span>
             <div class="meter-track"><div class="meter-fill"></div></div>
           </div>
           <div class="meter" data-meter="food">
             <span class="meter-dot"></span>
-            <span class="meter-name">Food</span>
+            <span class="meter-name" data-i18n="m_food">Food</span>
             <div class="meter-track"><div class="meter-fill"></div></div>
           </div>
           <div class="meter" data-meter="energy">
             <span class="meter-dot"></span>
-            <span class="meter-name">Energy</span>
+            <span class="meter-name" data-i18n="m_energy">Energy</span>
             <div class="meter-track"><div class="meter-fill"></div></div>
           </div>
           <div class="meter" data-meter="morale">
             <span class="meter-dot"></span>
-            <span class="meter-name">Morale</span>
+            <span class="meter-name" data-i18n="m_morale">Morale</span>
             <div class="meter-track"><div class="meter-fill"></div></div>
           </div>
         </div>
@@ -161,20 +164,20 @@
 
           <div id="card-who" class="card-who"></div>
           <div id="card-role" class="card-role"></div>
-          <div class="card-hint">Swipe or use &larr; / &rarr;</div>
+          <div class="card-hint" data-i18n="card_hint">Swipe or use &larr; / &rarr;</div>
         </div>
 
         <div id="result-box" class="result-box hidden" title="Click to continue">
-          <span class="result-kicker">After-action report</span>
+          <span class="result-kicker" data-i18n="after_action">After-action report</span>
           <p id="result-text"></p>
-          <span class="result-skip">Click or press Space to continue</span>
+          <span class="result-skip" data-i18n="click_continue">Click or press Space to continue</span>
         </div>
       </main>
 
 
       <div id="tutorial-hint" class="tutorial-hint hidden">
-        <strong>&larr; Swipe the card &rarr;</strong>
-        <span>Keep Oxygen, Food, Energy and Morale away from 0 and 100.</span>
+        <strong data-i18n="tut_swipe">&larr; Swipe the card &rarr;</strong>
+        <span data-i18n="tut_keep">Keep Oxygen, Food, Energy and Morale away from 0 and 100.</span>
       </div>
       
       <footer class="choices-bar">
@@ -186,24 +189,25 @@
     <!-- End Screen -->
     <section id="end-screen" class="screen">
       <div class="mars-orb"></div>
-      <p class="eyebrow">Mission Report</p>
+      <p class="eyebrow" data-i18n="mission_report">Mission Report</p>
       <h1 id="end-title"></h1>
       <p id="end-text" class="intro-text"></p>
       <div class="end-stats">
         <div id="end-weeks" class="weeks-survived"></div>
         <div id="end-best" class="weeks-survived"></div>
       </div>
-      <p id="end-new" class="new-ending hidden">New ending unlocked!</p>
-      <button id="continue-btn" class="btn-primary hidden" type="button">Continue</button>
-      <button id="restart-btn" class="btn-primary" type="button">Try Again</button>
-      <button id="change-mode-btn" class="btn-ghost" type="button">Change Difficulty</button>
+      <p id="end-new" class="new-ending hidden" data-i18n="new_ending">New ending unlocked!</p>
+      <button id="continue-btn" class="btn-primary hidden" type="button" data-i18n="continue">Continue</button>
+      <button id="restart-btn" class="btn-primary" type="button" data-i18n="try_again">Try Again</button>
+      <button id="change-mode-btn" class="btn-ghost" type="button" data-i18n="change_difficulty">Change Difficulty</button>
       <p id="end-fact" class="fact-line"></p>
     </section>
   </div>
 
-  <script src="cards_a.js?v=4"></script>
-  <script src="cards_b.js?v=4"></script>
-  <script src="engine.js?v=4"></script>
-  <script src="ui.js?v=4"></script>
+  <script src="cards_a.js?v=5"></script>
+  <script src="cards_b.js?v=5"></script>
+  <script src="i18n_uk.js?v=5"></script>
+  <script src="engine.js?v=5"></script>
+  <script src="ui.js?v=5"></script>
 </body>
 </html>

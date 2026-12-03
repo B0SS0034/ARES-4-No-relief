@@ -6,6 +6,74 @@
   const RESULT_DELAY_MS = 2600; // Достаточное время для чтения последствий
   const METER_KEYS = ["oxygen", "food", "energy", "morale"];
 
+  // ===== Language =====
+  // English text lives in index.html / cards / ENDINGS; Ukrainian in i18n_uk.js
+  const LANG_SAVE = "marsColonyLang";
+  const UK = typeof I18N_UK !== "undefined" ? I18N_UK : null;
+  let lang = "en";
+  try { if (UK && localStorage.getItem(LANG_SAVE) === "uk") lang = "uk"; } catch (e) {}
+
+  // Dynamic UI strings ({x} = placeholder)
+  const UI_EN = {
+    mode_easy: "Easy", mode_medium: "Medium", mode_hard: "Hard", mode_free: "Free Play",
+    m_oxygen: "Oxygen", m_food: "Food", m_energy: "Energy", m_morale: "Morale",
+    best_result: "Best result ({mode}): {weeks}",
+    week_of: "Week {n} of {goal}",
+    week_free: "Week {n} \u00B7 Free Play",
+    mission_over: "Mission Over",
+    survived: "Weeks survived: {n}",
+    best_mode: "Best ({mode}): {weeks}",
+    hint_victory: "Complete a mission (20, 50 or 100 weeks)",
+    too_low: "{m} too low",
+    too_high: "{m} too high",
+    hint: "Hint: ",
+    endings_btn: "Endings {n} / {t}",
+    endings_found: "Endings found: {n} / {t}",
+    did_you_know: "Did you know? ",
+    mode_label: "{mode} ({weeks})",
+    difficulty_change: "Difficulty: {mode} \u00B7 Change",
+    best: "Best: {weeks}",
+    no_record: "No record yet"
+  };
+  function t(key, v) {
+    const s = (lang === "uk" && UK.ui[key]) || UI_EN[key] || key;
+    return v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s;
+  }
+  // "5 weeks" / "5 тижнів" (Ukrainian plural forms)
+  function wk(n) {
+    if (lang !== "uk") return n + " weeks";
+    const d = n % 10, h = n % 100;
+    if (d === 1 && h !== 11) return n + " тиждень";
+    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return n + " тижні";
+    return n + " тижнів";
+  }
+  // Card text in the current language (engine keeps using the English card)
+  function loc(card) {
+    const u = lang === "uk" && UK.cards[card.id];
+    if (!u) return card;
+    return {
+      who: UK.who[card.who] || card.who, text: u[0],
+      left: { label: u[1], result: u[2] }, right: { label: u[3], result: u[4] }
+    };
+  }
+  function locEnding(key) { return (lang === "uk" && UK.endings[key]) || ENDINGS[key]; }
+
+  // Static HTML: remember the English markup once, then swap
+  const i18nEls = Array.prototype.slice.call(document.querySelectorAll("[data-i18n]"));
+  i18nEls.forEach((el) => { el._en = el.innerHTML; });
+  const ariaEls = Array.prototype.slice.call(document.querySelectorAll("[data-i18n-aria]"));
+  ariaEls.forEach((el) => { el._en = el.getAttribute("aria-label"); });
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    i18nEls.forEach((el) => {
+      const u = lang === "uk" && UK.ui[el.dataset.i18n];
+      el.innerHTML = u || el._en;
+    });
+    ariaEls.forEach((el) => {
+      el.setAttribute("aria-label", (lang === "uk" && UK.ui[el.dataset.i18nAria]) || el._en);
+    });
+  }
+
   // Фолбэк-портреты персонажей (если для конкретной карты нет отдельной картинки)
   const CHARACTER_PORTRAITS = {
     "Mei Tanaka": "images/chars/botanist.png",
@@ -77,7 +145,7 @@ if (sceneBg) {
 
   function updateCardFace(card) {
     const src = card && card.image;
-    if (!src) return setFace(false);
+    if (!src || lang !== "en") return setFace(false); // faces have English text baked in
     if (okFaces.has(src)) return setFace(true, src);
     setFace(false);
     const probe = new Image();
@@ -90,10 +158,10 @@ if (sceneBg) {
   // ===== Difficulty modes =====
   // weeks = weeks to survive; 0 = endless (Free Play)
   var MODES = {
-    easy:   { name: "Easy",      weeks: 20 },
-    medium: { name: "Medium",    weeks: 50 },
-    hard:   { name: "Hard",      weeks: 100 },
-    free:   { name: "Free Play", weeks: 0 }
+    easy:   { weeks: 20 },
+    medium: { weeks: 50 },
+    hard:   { weeks: 100 },
+    free:   { weeks: 0 }
   };
   var MODE_SAVE = "marsColonyMode";   // set only when "Remember my choice" is on
   var currentMode = "hard";
@@ -309,7 +377,7 @@ if (sceneBg) {
   function renderStartBest() {
     const saved = loadSavedMode();
     const best = saved ? loadBest(saved) : 0;
-    startBest.textContent = best > 0 ? `Best result (${MODES[saved].name}): ${best} weeks` : "";
+    startBest.textContent = best > 0 ? t("best_result", { mode: t("mode_" + saved), weeks: wk(best) }) : "";
   }
 
       
@@ -355,6 +423,7 @@ if (sceneBg) {
   const musicVol = document.getElementById("music-vol");
   const sfxVol = document.getElementById("sfx-vol");
   const muteAll = document.getElementById("mute-all");
+  const langSelect = document.getElementById("lang-select");
   const endBest = document.getElementById("end-best");
   const modeChangeBtn = document.getElementById("mode-change-btn");
   const changeModeBtn = document.getElementById("change-mode-btn");
@@ -379,6 +448,8 @@ if (sceneBg) {
   let clampedDeltaX = 0;
   let resultTimer = null;
   let pendingOutcome = null;
+  let resultCard = null, resultSide = null; // for re-translating the open result box
+  let endKey = null;                         // ending shown on the end screen
 
   function showScreen(screen) {
     [startScreen, modeScreen, gameScreen, endScreen].forEach((s) => s.classList.remove("active"));
@@ -491,7 +562,7 @@ if (sceneBg) {
     });
     const goal = Game.getGoal();
     const displayWeek = goal > 0 ? Math.min(state.week, goal) : state.week;
-    weekCounter.textContent = goal > 0 ? `Week ${displayWeek} of ${goal}` : `Week ${displayWeek} \u00B7 Free Play`;
+    weekCounter.textContent = goal > 0 ? t("week_of", { n: displayWeek, goal: goal }) : t("week_free", { n: displayWeek });
     Extras.setSky(displayWeek);
   }
 
@@ -521,6 +592,17 @@ if (sceneBg) {
     updateEffectDots(null);
   }
 
+  // "Mei Tanaka, Botanist" -> name + role on separate lines
+  function renderCardText() {
+    const c = loc(currentCard);
+    const whoParts = c.who.split(",");
+    cardWho.textContent = whoParts[0].trim();
+    cardRole.textContent = whoParts.slice(1).join(",").trim();
+    cardText.textContent = c.text;
+    choiceLeftEl.textContent = c.left.label;
+    choiceRightEl.textContent = c.right.label;
+  }
+
  function loadNextCard() {
     currentCard = Game.nextCard();
     if (!currentCard) return;
@@ -535,13 +617,7 @@ if (sceneBg) {
     if (isRareCard) Sound.play("rare");
     updateCardArtwork(currentCard);
 
-    // "Mei Tanaka, Botanist" -> name + role on separate lines
-    const whoParts = currentCard.who.split(",");
-    cardWho.textContent = whoParts[0].trim();
-    cardRole.textContent = whoParts.slice(1).join(",").trim();
-    cardText.textContent = currentCard.text;
-    choiceLeftEl.textContent = currentCard.left.label;
-    choiceRightEl.textContent = currentCard.right.label;
+    renderCardText();
 
     // Сбрасываем индикаторы и ставим карточку в стартовую позицию для плавного появления
     resetCardVisuals(false);
@@ -558,19 +634,24 @@ if (sceneBg) {
   }
 
   function showEndScreen(endingKey) {
-    const ending = ENDINGS[endingKey] || { title: "Mission Over", text: "" };
-    // Completed weeks (same rule as the best score)
-    const survived = Math.max(Game.getState().week - 1, 0);
-
-    endTitle.textContent = ending.title;
-    endText.textContent = adaptWeeks(ending.text);
-    endWeeks.textContent = `Weeks survived: ${survived}`;
-    endBest.textContent = `Best (${MODES[currentMode].name}): ${loadBest()} weeks`;
+    endKey = endingKey;
+    renderEndText();
     // Continue is offered only after victory
     continueBtn.classList.toggle("hidden", endingKey !== "victory");
     showScreen(endScreen);
     Extras.onGameEnd(endingKey);
     isLocked = false;
+  }
+
+  function renderEndText() {
+    const ending = locEnding(endKey) || { title: t("mission_over"), text: "" };
+    // Completed weeks (same rule as the best score)
+    const survived = Math.max(Game.getState().week - 1, 0);
+
+    endTitle.textContent = ending.title;
+    endText.textContent = adaptWeeks(ending.text);
+    endWeeks.textContent = t("survived", { n: survived });
+    endBest.textContent = t("best_mode", { mode: t("mode_" + currentMode), weeks: wk(loadBest()) });
   }
 
   // Keep playing after week 100 (no Game.start, state is kept)
@@ -603,7 +684,7 @@ if (sceneBg) {
     isDragging = false;
     Extras.hideTutorial();
 
-    const chosenData = currentCard[side];
+    const chosenData = loc(currentCard)[side];
     const flyX = side === "left" ? -140 : 140;
     const flyRot = side === "left" ? -12 : 12;
 
@@ -630,6 +711,7 @@ if (sceneBg) {
       if (message && (!skipResultsEl.checked || isRare)) {
         pendingOutcome = outcome;
         resultText.textContent = message;
+        resultCard = currentCard; resultSide = side;
         resultBox.classList.remove("hidden");
         resultTimer = setTimeout(finishResultStep, RESULT_DELAY_MS);
       } else if (outcome.gameOver) {
@@ -667,7 +749,7 @@ if (sceneBg) {
     cardEl.style.transform = `translateX(${clampedDeltaX}px) rotate(${rotate}deg)`;
 
     if (clampedDeltaX < -12) {
-      cardBadgeText.textContent = currentCard.left.label;
+      cardBadgeText.textContent = loc(currentCard).left.label;
       cardBadge.classList.add("swipe-left");
       cardBadge.classList.remove("swipe-right");
       cardBadge.style.opacity = String(ratio);
@@ -676,7 +758,7 @@ if (sceneBg) {
       choiceRightEl.classList.remove("active");
       updateEffectDots("left");
     } else if (clampedDeltaX > 12) {
-      cardBadgeText.textContent = currentCard.right.label;
+      cardBadgeText.textContent = loc(currentCard).right.label;
       cardBadge.classList.add("swipe-right");
       cardBadge.classList.remove("swipe-left");
       cardBadge.style.opacity = String(ratio);
@@ -771,6 +853,29 @@ if (sceneBg) {
     sfxVol.addEventListener("input", function () { Sound.setSfxVolume(sfxVol.value / 100); });
     sfxVol.addEventListener("change", function () { Sound.play("swipe"); }); // preview
     muteAll.addEventListener("change", function () { Sound.setMuted(muteAll.checked); });
+    langSelect.value = lang;
+    langSelect.addEventListener("change", function () { setLang(langSelect.value); });
+  }
+
+  function renderIntro() {
+    const intro = (lang === "uk" && UK.intro) || INTRO;
+    introTitle.textContent = intro.title;
+    introText.textContent = String(intro.text).replace(/\b100 Martian weeks\b/, "the long Martian weeks");
+  }
+
+  // Switch language live, without losing the game in progress
+  function setLang(l) {
+    lang = l === "uk" && UK ? "uk" : "en";
+    try { localStorage.setItem(LANG_SAVE, lang); } catch (e) {}
+    applyStatic();
+    renderIntro();
+    renderStartMode();
+    renderModeScreen();
+    Extras.relang();
+    if (gameScreen.classList.contains("active") || endScreen.classList.contains("active")) renderState();
+    if (currentCard) { renderCardText(); updateCardFace(currentCard); }
+    if (resultCard && !resultBox.classList.contains("hidden")) resultText.textContent = loc(resultCard)[resultSide].result;
+    if (endScreen.classList.contains("active")) renderEndText();
   }
 
 // Extras: endings gallery, "Did you know?" facts, first-run hint, sky tint
@@ -820,31 +925,31 @@ if (sceneBg) {
       try { localStorage.setItem(ENDINGS_SAVE, JSON.stringify(a)); } catch (e) {}
     }
     function randomFact() {
-      return FACTS[Math.floor(Math.random() * FACTS.length)];
+      const f = lang === "uk" ? UK.facts : FACTS;
+      return f[Math.floor(Math.random() * f.length)];
     }
 
     // Short hint shown for an ending, built from its key
     function hintFor(key) {
-      if (key === "victory") return "Complete a mission (20, 50 or 100 weeks)";
+      if (key === "victory") return t("hint_victory");
       var parts = key.split("_");
-      var name = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
-      return name + (parts[1] === "low" ? " too low" : " too high");
+      return t(parts[1] === "low" ? "too_low" : "too_high", { m: t("m_" + parts[0]) });
     }
 
     // Rebuild the endings list and the counters
     function renderGallery() {
       var found = loadFound();
-      if (el.btn) el.btn.textContent = "Endings " + found.length + " / " + ENDING_KEYS.length;
+      if (el.btn) el.btn.textContent = t("endings_btn", { n: found.length, t: ENDING_KEYS.length });
       if (!el.list) return;
       el.list.innerHTML = "";
       ENDING_KEYS.forEach(function (key) {
-        var unlocked = found.indexOf(key) !== -1 && ENDINGS[key];
+        var unlocked = found.indexOf(key) !== -1 && locEnding(key);
         var li = document.createElement("li");
         li.className = unlocked ? "found" : "locked";
         var title = document.createElement("strong");
-        title.textContent = unlocked ? ENDINGS[key].title : "???";
+        title.textContent = unlocked ? unlocked.title : "???";
         var sub = document.createElement("span");
-        sub.textContent = unlocked ? hintFor(key) : "Hint: " + hintFor(key);
+        sub.textContent = unlocked ? hintFor(key) : t("hint") + hintFor(key);
         li.appendChild(title);
         li.appendChild(sub);
         el.list.appendChild(li);
@@ -875,7 +980,14 @@ if (sceneBg) {
         if (el.panel) el.panel.addEventListener("click", function (e) {
           if (e.target === el.panel) el.panel.classList.add("hidden"); // click outside
         });
-        if (el.startFact) el.startFact.textContent = "Did you know? " + randomFact();
+        if (el.startFact) el.startFact.textContent = t("did_you_know") + randomFact();
+        renderGallery();
+      },
+
+      // Language switch: redraw everything Extras owns
+      relang: function () {
+        if (el.startFact) el.startFact.textContent = t("did_you_know") + randomFact();
+        if (el.endFact && el.endFact.textContent) el.endFact.textContent = t("did_you_know") + randomFact();
         renderGallery();
       },
 
@@ -904,8 +1016,8 @@ if (sceneBg) {
         var isNew = found.indexOf(endingKey) === -1;
         if (isNew) { found.push(endingKey); saveFound(found); }
         if (el.endNew) el.endNew.classList.toggle("hidden", !isNew);
-        if (el.endCount) el.endCount.textContent = "Endings found: " + found.length + " / " + ENDING_KEYS.length;
-        if (el.endFact) el.endFact.textContent = "Did you know? " + randomFact();
+        if (el.endCount) el.endCount.textContent = t("endings_found", { n: found.length, t: ENDING_KEYS.length });
+        if (el.endFact) el.endFact.textContent = t("did_you_know") + randomFact();
         renderGallery();
       }
     };
@@ -917,20 +1029,20 @@ if (sceneBg) {
 
   // "Medium (50 weeks)" / "Free Play"
   function modeLabel(m) {
-    return MODES[m].weeks > 0 ? `${MODES[m].name} (${MODES[m].weeks} weeks)` : MODES[m].name;
+    return MODES[m].weeks > 0 ? t("mode_label", { mode: t("mode_" + m), weeks: wk(MODES[m].weeks) }) : t("mode_" + m);
   }
 
   // Victory text mentions "100 weeks": adapt it to the chosen length
   function adaptWeeks(text) {
     const goal = Game.getGoal();
-    return goal > 0 ? String(text).replace(/\b100 weeks\b/g, goal + " weeks") : String(text);
+    return goal > 0 ? String(text).split(wk(100)).join(wk(goal)) : String(text);
   }
 
   // Start screen: show the remembered difficulty and a way to change it
   function renderStartMode() {
     const saved = loadSavedMode();
     if (saved) {
-      modeChangeBtn.textContent = `Difficulty: ${modeLabel(saved)} \u00B7 Change`;
+      modeChangeBtn.textContent = t("difficulty_change", { mode: modeLabel(saved) });
       modeChangeBtn.classList.remove("hidden");
     } else {
       modeChangeBtn.classList.add("hidden");
@@ -951,15 +1063,15 @@ if (sceneBg) {
       const m = el.dataset.mode;
       const best = loadBest(m);
       const bestEl = el.querySelector(".mode-best");
-      if (bestEl) bestEl.textContent = best > 0 ? `Best: ${best} weeks` : "No record yet";
+      if (bestEl) bestEl.textContent = best > 0 ? t("best", { weeks: wk(best) }) : t("no_record");
       el.classList.toggle("is-saved", saved === m);
     });
-    setRemember(saved !== null);
   }
 
   function openModeScreen(from) {
     modeBackScreen = from || startScreen;
     renderModeScreen();
+    setRemember(loadSavedMode() !== null);
     showScreen(modeScreen);
   }
 
@@ -987,8 +1099,8 @@ if (sceneBg) {
 
   // Initialize start screen and event listeners
   function init() {
-    introTitle.textContent = INTRO.title;
-    introText.textContent = String(INTRO.text).replace(/\b100 Martian weeks\b/, "the long Martian weeks");
+    applyStatic();
+    renderIntro();
       
     initSettings();
 

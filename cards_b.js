@@ -212,7 +212,7 @@ const CARDS_B = [
     left: {
       label: "Use argon",
       effects: { oxygen: 10, energy: -10 },
-      result: "Inert argon stabilЁizes pressure safely, though compressing thin air drains batteries."
+      result: "Inert argon stabilizes pressure safely, though compressing thin air drains batteries."
     },
     right: {
       label: "Pure oxygen",

@@ -419,6 +419,8 @@ h1 {
   display: block;
   image-rendering: pixelated;
 }
+/* card.image is the full English card face: show only its picture window */
+.card-image { object-position: 50% 63%; transform: scale(1.5); }
 
 /* Имя и должность под картинкой */
 .card-who {
@@ -830,6 +832,10 @@ html {
 .set-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 .set-check { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; }
 .set-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.set-row select {
+  padding: 6px 8px; border-radius: 8px; font: inherit; cursor: pointer;
+  color: inherit; background: #1a1112; border: 1px solid var(--accent);
+}
 
 /* ===== Consequence panel: compact square, dark glass ===== */
 .result-box,
