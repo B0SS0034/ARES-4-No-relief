@@ -130,26 +130,33 @@ if (sceneBg) {
       .concat(typeof CARDS_A !== "undefined" ? CARDS_A : [])
       .concat(typeof CARDS_B !== "undefined" ? CARDS_B : []);
     all.forEach((c) => {
-      if (!c.image) return;
+      const src = faceSrc(c);
+      if (!src || okFaces.has(src)) return;
       const img = new Image();
-      img.onload = () => okFaces.add(c.image);
-      img.src = c.image;
+      img.onload = () => okFaces.add(src);
+      img.src = src;
     });
+  }
+
+  // English: the finished card image. Other languages: the same image with
+  // the text erased (tools/make_clean_cards.py); the text is drawn in HTML.
+  function faceSrc(card) {
+    if (!card || !card.image) return "";
+    return lang === "en" ? card.image : card.image.replace("images/cards/", "images/cards/clean/");
   }
 
   function setFace(on, src) {
     if (on) cardFace.src = src;
-    // no face image: the HTML replica of the same card is shown instead
     cardEl.classList.toggle("has-face", on);
-    cardEl.classList.toggle("replica", !on);
     cardEl.parentElement.classList.toggle("has-face", on);
-    cardEl.parentElement.classList.toggle("replica", !on);
-    if (!on) fitCardText();
+    cardEl.classList.toggle("uk", lang !== "en");
+    cardEl.classList.toggle("gold", !!(currentCard && currentCard.frame === "gold"));
+    fitCardText();
   }
 
   function updateCardFace(card) {
-    const src = card && card.image;
-    if (!src || lang !== "en") return setFace(false); // faces have English text baked in
+    const src = faceSrc(card);
+    if (!src) return setFace(false);
     if (okFaces.has(src)) return setFace(true, src);
     setFace(false);
     const probe = new Image();
@@ -600,17 +607,21 @@ if (sceneBg) {
   function renderCardText() {
     const c = loc(currentCard);
     const whoParts = c.who.split(",");
-    cardWho.textContent = whoParts[0].trim();
-    cardRole.textContent = whoParts.slice(1).join(",").trim();
+    let name = whoParts[0].trim(), role = whoParts.slice(1).join(",").trim();
+    // "Mission Control (Earth)": the card images put "Earth" on the role line
+    const m = !role && name.match(/^(.*) \((.*)\)$/);
+    if (m) { name = m[1]; role = m[2]; }
+    cardWho.textContent = name;
+    cardRole.textContent = role;
     cardText.textContent = c.text;
     choiceLeftEl.textContent = c.left.label;
     choiceRightEl.textContent = c.right.label;
     fitCardText();
   }
 
-  // Shrink replica text until it fits its box (longer translations)
+  // Shrink overlay text until it fits its box (longer translations)
   function fitCardText() {
-    if (!cardEl.classList.contains("replica")) return;
+    if (!cardEl.classList.contains("uk") || !cardEl.classList.contains("has-face")) return;
     [cardText, cardWho, cardRole].forEach((el) => {
       el.style.fontSize = "";
       let size = parseFloat(getComputedStyle(el).fontSize);
@@ -891,6 +902,7 @@ if (sceneBg) {
     renderModeScreen();
     Extras.relang();
     if (gameScreen.classList.contains("active") || endScreen.classList.contains("active")) renderState();
+    preloadCardFaces();
     if (currentCard) { renderCardText(); updateCardFace(currentCard); }
     if (resultCard && !resultBox.classList.contains("hidden")) resultText.textContent = loc(resultCard)[resultSide].result;
     if (endScreen.classList.contains("active")) renderEndText();
@@ -1138,6 +1150,11 @@ if (sceneBg) {
     window.addEventListener("pointercancel", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", fitCardText);
+    // card fonts load on first use: refit once they are in
+    if (document.fonts) {
+      Promise.all(['700 10px "DejaVu Sans Mono"', '700 10px "DejaVu Serif"'].map((f) => document.fonts.load(f)))
+        .then(fitCardText, () => {});
+    }
 
     Extras.init();
     initModeScreen();

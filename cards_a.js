@@ -1,4 +1,5 @@
 // Survival infrastructure and resource cards for the Mars colony
+// frame: "gold" marks the gold Mission Control card design (default: beige)
 // Locations (bg): "greenhouse" | "engineering" | "medbay" | "habitat" | "surface" | "command"
 const CARDS_A = [
   {
@@ -858,6 +859,7 @@ const CARDS_A = [
     id: "a_51",
     bg: "command",
     image: "images/cards/a_51.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, the Odyssey never launched: its engines failed on the pad. We warned your old Captain weeks ago. Tell the colony?",
     left: {
@@ -875,6 +877,7 @@ const CARDS_A = [
     id: "a_52",
     bg: "command",
     image: "images/cards/a_52.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, our backups show Hale hid the grounding notice for three weeks. Read his private log?",
     left: {
@@ -892,6 +895,7 @@ const CARDS_A = [
     id: "a_53",
     bg: "surface",
     image: "images/cards/a_53.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, orbiters show Hale's rover parked on the north ridge with its doors open. Retrieve it?",
     left: {
@@ -909,6 +913,7 @@ const CARDS_A = [
     id: "a_54",
     bg: "surface",
     image: "images/cards/a_54.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, orbiter photos show boot prints leaving the rover toward the old Cache Zero. Send a search party?",
     left: {
@@ -926,6 +931,7 @@ const CARDS_A = [
     id: "a_55",
     bg: "command",
     image: "images/cards/a_55.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, a faint beacon repeats from the north in Hale's own code. Spend power to boost the antenna?",
     left: {
@@ -943,6 +949,7 @@ const CARDS_A = [
     id: "a_56",
     bg: "command",
     image: "images/cards/a_56.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, we decoded a clipped message from Hale: \"window... Odyssey... hold on.\" Share it with the colony?",
     left: {
@@ -960,6 +967,7 @@ const CARDS_A = [
     id: "a_57",
     bg: "surface",
     image: "images/cards/a_57.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, old orbital images show a buried first-expedition container near Cache Zero. Dig it up?",
     left: {
@@ -977,6 +985,7 @@ const CARDS_A = [
     id: "a_58",
     bg: "command",
     image: "images/cards/a_58.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, Odyssey II is fueled for the next window but needs a landing beacon on the ground. Build one?",
     left: {
@@ -994,6 +1003,7 @@ const CARDS_A = [
     id: "a_59",
     bg: "command",
     image: "images/cards/a_59.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, an Earth inquiry wants Hale declared a deserter so his supplies can be reassigned. Sign it?",
     left: {
@@ -1011,6 +1021,7 @@ const CARDS_A = [
     id: "a_60",
     bg: "engineering",
     image: "images/cards/a_60.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, our audit shows a long-range transmitter vanished from stores the day Hale left. Question the crew?",
     left: {
@@ -1028,6 +1039,7 @@ const CARDS_A = [
     id: "a_61",
     bg: "command",
     image: "images/cards/a_61.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, the colony's time capsule holds a sealed note in Hale's handwriting. Open it now?",
     left: {
@@ -1045,6 +1057,7 @@ const CARDS_A = [
     id: "a_62",
     bg: "surface",
     image: "images/cards/a_62.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, thermal imaging shows a warm spot at Cache Zero. Something there is powered. Launch a rescue?",
     left: {
@@ -1062,6 +1075,7 @@ const CARDS_A = [
     id: "a_63",
     bg: "command",
     image: "images/cards/a_63.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, someone leaked Hale's hidden log to the whole colony. Earth advises you to address it. Give a speech?",
     left: {
@@ -1079,6 +1093,7 @@ const CARDS_A = [
     id: "a_64",
     bg: "command",
     image: "images/cards/a_64.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, Mars passes behind the Sun this month. Radio will go dark for two weeks. Send full instructions now?",
     left: {
@@ -1096,6 +1111,7 @@ const CARDS_A = [
     id: "a_65",
     bg: "surface",
     image: "images/cards/a_65.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, a global dust storm is forming and solar output may fall for weeks. Pre-charge the batteries now?",
     left: {
@@ -1113,6 +1129,7 @@ const CARDS_A = [
     id: "a_66",
     bg: "surface",
     image: "images/cards/a_66.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, orbiters spotted water ice under a crater four kilometers away. Launch a drilling expedition?",
     left: {
@@ -1130,6 +1147,7 @@ const CARDS_A = [
     id: "a_67",
     bg: "engineering",
     image: "images/cards/a_67.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, your oxygen unit matches the MOXIE design, which makes oxygen from CO2. Run it at full power?",
     left: {
@@ -1147,6 +1165,7 @@ const CARDS_A = [
     id: "a_68",
     bg: "surface",
     image: "images/cards/a_68.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, tracking shows a meteoroid swarm over your site tonight. Move everyone into the deep tunnels?",
     left: {
@@ -1164,6 +1183,7 @@ const CARDS_A = [
     id: "a_69",
     bg: "engineering",
     image: "images/cards/a_69.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, seismic sensors report a swarm of marsquakes near the habitat. Brace the tunnel roofs now?",
     left: {
@@ -1181,6 +1201,7 @@ const CARDS_A = [
     id: "a_70",
     bg: "surface",
     image: "images/cards/a_70.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, a bright comet passes tonight. Earth asks you to cut all lights so astronomers can see it clearly.",
     left: {
@@ -1198,6 +1219,7 @@ const CARDS_A = [
     id: "a_71",
     bg: "greenhouse",
     image: "images/cards/a_71.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, we uploaded an improved crop schedule. Switch every bed to it right now, or test one first?",
     left: {
@@ -1215,6 +1237,7 @@ const CARDS_A = [
     id: "a_72",
     bg: "greenhouse",
     image: "images/cards/a_72.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, our lab says crop soil has perchlorates above safe limits. Wash every bed with precious water?",
     left: {
@@ -1232,6 +1255,7 @@ const CARDS_A = [
     id: "a_73",
     bg: "engineering",
     image: "images/cards/a_73.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, our engineers found a design flaw in your oxygen scrubbers. Pull the units for a patch right now?",
     left: {
@@ -1249,6 +1273,7 @@ const CARDS_A = [
     id: "a_74",
     bg: "medbay",
     image: "images/cards/a_74.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, flight surgeons warn of bone loss from low gravity. Make daily exercise drills mandatory?",
     left: {
@@ -1266,6 +1291,7 @@ const CARDS_A = [
     id: "a_75",
     bg: "command",
     image: "images/cards/a_75.jpg",
+    frame: "gold",
     who: "Mission Control (Earth)",
     text: "Captain, Earth requests a live video call with every colonist. It will drain the dish power. Approve it?",
     left: {

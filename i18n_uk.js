@@ -105,16 +105,16 @@ var I18N_UK = {
 
   // Speaker line: "Name, role" (ui.js splits at the comma)
   who: {
-    "Mei Tanaka, Botanist": "Мей Танака, ботанікиня",
-    "Elena Voss, Chief Engineer": "Елена Восс, головна інженерка",
-    "Dr. Amara Okafor, Colony Doctor": "Д-р Амара Окафор, лікарка колонії",
+    "Mei Tanaka, Botanist": "Мей Танака, Ботанікиня",
+    "Elena Voss, Chief Engineer": "Елена Восс, Головна інженерка",
+    "Dr. Amara Okafor, Colony Doctor": "Д-р Амара Окафор, Лікарка колонії",
     "Mission Control (Earth)": "Центр управління (Земля)",
-    "Tomasz Kowalski, Cook": "Томаш Ковальський, кухар",
-    "Nadia Vance, Miner": "Надя Венс, шахтарка",
-    "Mateo Silva, Rover Pilot": "Матео Сілва, пілот ровера",
-    "Samir Patel, Colony Cook": "Самір Пател, кухар колонії",
-    "Lucas Vance, Ice Miner": "Лукас Венс, видобувач льоду",
-    "Clara Lindqvist, Colony Teacher": "Клара Ліндквіст, вчителька колонії"
+    "Tomasz Kowalski, Cook": "Томаш Ковальський, Кухар",
+    "Nadia Vance, Miner": "Надя Венс, Шахтарка",
+    "Mateo Silva, Rover Pilot": "Матео Сілва, Пілот ровера",
+    "Samir Patel, Colony Cook": "Самір Пател, Кухар колонії",
+    "Lucas Vance, Ice Miner": "Лукас Венс, Видобувач льоду",
+    "Clara Lindqvist, Colony Teacher": "Клара Ліндквіст, Вчителька колонії"
   },
 
   // id: [text, left label, left result, right label, right result]
